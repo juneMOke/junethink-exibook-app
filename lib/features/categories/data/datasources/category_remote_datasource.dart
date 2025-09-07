@@ -1,12 +1,11 @@
 import 'dart:convert';
 
-import 'package:exibook_app/data/models/category_model.dart';
-import 'package:http/http.dart' as http;
-
-import '../../core/constants/api_url.dart';
-import '../../core/utils/datasource_utils.dart';
-import '../../domain/entities/book_summary.dart';
-import '../models/book_summary_model.dart';
+import 'package:exibook_app/core/constants/api_url.dart';
+import 'package:exibook_app/core/utils/datasource_utils.dart';
+import 'package:exibook_app/features/books/data/models/book_summary_model.dart';
+import 'package:exibook_app/features/books/domain/entities/book_summary.dart';
+import 'package:exibook_app/features/categories/data/models/category_model.dart';
+import 'package:http/http.dart' as http show Client;
 
 class CategoryRemoteDataSource {
   late final http.Client client;

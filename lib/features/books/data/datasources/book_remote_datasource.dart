@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:exibook_app/core/constants/api_url.dart';
 import 'package:exibook_app/core/utils/datasource_utils.dart';
-import 'package:exibook_app/data/models/book_detail_model.dart';
-import 'package:exibook_app/data/models/book_summary_model.dart';
+import 'package:exibook_app/features/books/data/models/book_detail_model.dart';
+import 'package:exibook_app/features/books/data/models/book_summary_model.dart';
 import 'package:http/http.dart' as http;
 
 class BookRemoteDataSource {

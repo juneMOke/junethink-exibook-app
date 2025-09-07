@@ -1,4 +1,4 @@
-import 'package:exibook_app/domain/entities/category.dart';
+import 'package:exibook_app/features/categories/domain/entities/category.dart';
 
 class CategoryModel extends Category {
   const CategoryModel({required super.name, required super.slug});

@@ -1,8 +1,9 @@
-import 'package:exibook_app/domain/entities/category.dart';
-import 'package:exibook_app/domain/repositories/category_repository.dart';
 
-import '../../domain/entities/book_summary.dart';
-import '../datasources/category_remote_datasource.dart';
+
+import 'package:exibook_app/features/books/domain/entities/book_summary.dart';
+import 'package:exibook_app/features/categories/data/datasources/category_remote_datasource.dart';
+import 'package:exibook_app/features/categories/domain/entities/category.dart';
+import 'package:exibook_app/features/categories/domain/repositories/category_repository.dart';
 
 class CategoryRepositoryImpl extends CategoryRepository {
   final CategoryRemoteDataSource _categoryRemoteDataSource;

@@ -1,4 +1,4 @@
-import 'package:exibook_app/domain/entities/book_detail.dart';
+import 'package:exibook_app/features/books/domain/entities/book_detail.dart';
 
 class BookDetailModel extends BookDetail {
   const BookDetailModel({

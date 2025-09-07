@@ -1,8 +1,9 @@
-import 'package:exibook_app/domain/entities/book_detail.dart';
-import 'package:exibook_app/domain/entities/book_summary.dart';
-import 'package:exibook_app/domain/repositories/book_repository.dart';
 
-import '../datasources/book_remote_datasource.dart';
+
+import 'package:exibook_app/features/books/data/datasources/book_remote_datasource.dart';
+import 'package:exibook_app/features/books/domain/entities/book_detail.dart';
+import 'package:exibook_app/features/books/domain/entities/book_summary.dart';
+import 'package:exibook_app/features/books/domain/repositories/book_repository.dart';
 
 class BookRepositoryImpl extends BookRepository {
   final BookRemoteDataSource _bookRemoteDataSource;
