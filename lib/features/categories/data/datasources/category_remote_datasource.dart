@@ -8,7 +8,9 @@ import 'package:exibook_app/features/categories/data/models/category_model.dart'
 import 'package:http/http.dart' as http show Client;
 
 class CategoryRemoteDataSource {
-  late final http.Client client;
+  final http.Client client;
+
+  CategoryRemoteDataSource({required this.client});
 
   Future<List<CategoryModel>> fetchCategories() async {
     final response = await client.get(

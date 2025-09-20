@@ -1,0 +1,9 @@
+{
+  "@@locale": "fr",
+  "appTitle": "ExiBook",
+  "booksTab": "Livres",
+  "categoriesTab": "Catégories",
+  "searchTab": "Recherche",
+  "profileTab": "Profil",
+  "settingsTab": "Paramètres"
+}

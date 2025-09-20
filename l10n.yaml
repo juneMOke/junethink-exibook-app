@@ -1,0 +1,8 @@
+arb-dir: lib/assets/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+untranslated-messages-file: l10n_untranslated.txt
+preferred-supported-locales:
+  - en
+  - fr

@@ -7,7 +7,9 @@ import 'package:exibook_app/features/books/data/models/book_summary_model.dart';
 import 'package:http/http.dart' as http;
 
 class BookRemoteDataSource {
-  late final http.Client client;
+  final http.Client client;
+
+  BookRemoteDataSource({required this.client});
 
   Future<List<BookSummaryModel>> fetchBooks() async {
     final response = await client.get(

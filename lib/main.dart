@@ -1,122 +1,143 @@
+import 'package:exibook_app/features/books/data/datasources/book_remote_datasource.dart';
+import 'package:exibook_app/features/books/domain/usecases/get_book_detail.dart';
+import 'package:exibook_app/features/books/domain/usecases/get_books.dart';
+import 'package:exibook_app/features/books/presentation/bloc/book_detail/book_detail_bloc.dart';
+import 'package:exibook_app/features/categories/data/datasources/category_remote_datasource.dart';
+import 'package:exibook_app/features/categories/domain/usecases/get_categories.dart';
+import 'package:exibook_app/features/categories/domain/usecases/get_category_books.dart';
+import 'package:exibook_app/features/categories/presentation/bloc/category_books/category_books_bloc.dart';
+import 'package:exibook_app/features/categories/presentation/pages/category_list/categoriesPage.dart';
+import 'package:exibook_app/features/navigation/presentation/bloc/navigation_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:http/http.dart' as http;
+
+import 'assets/l10n/app_localizations.dart';
+import 'features/app_bloc_observer.dart';
+import 'features/books/data/repositories/book_repository_impl.dart';
+import 'features/books/presentation/bloc/books_list/books_list_bloc.dart';
+import 'features/categories/data/repositories/category_repository_impl.dart';
+import 'features/categories/presentation/bloc/category_list/category_list_bloc.dart';
+import 'features/navigation/presentation/widgets/app_navigation_bar.dart';
 
 void main() {
-  runApp(const MyApp());
+  Bloc.observer = AppBlocObserver();
+
+  runApp(AppRoot());
+}
+
+class AppRoot extends StatefulWidget {
+  const AppRoot({super.key});
+
+  @override
+  State<AppRoot> createState() => _AppRootState();
+}
+
+class _AppRootState extends State<AppRoot> {
+  late final http.Client _httpClient;
+
+  @override
+  void initState() {
+    super.initState();
+    _httpClient = http.Client(); // une seule instance réutilisée partout
+  }
+
+  @override
+  void dispose() {
+    _httpClient.close(); // libère les sockets proprement
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<http.Client>.value(value: _httpClient),
+
+        RepositoryProvider<CategoryRemoteDataSource>(
+          create: (ctx) =>
+              CategoryRemoteDataSource(client: ctx.read<http.Client>()),
+        ),
+
+        RepositoryProvider<BookRemoteDataSource>(
+          create: (ctx) =>
+              BookRemoteDataSource(client: ctx.read<http.Client>()),
+        ),
+
+        RepositoryProvider(
+          create: (ctx) =>
+              CategoryRepositoryImpl(ctx.read<CategoryRemoteDataSource>()),
+        ),
+        RepositoryProvider(
+          create: (ctx) => BookRepositoryImpl(ctx.read<BookRemoteDataSource>()),
+        ),
+      ],
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => NavigationBloc()),
+          BlocProvider(
+            create: (context) => CategoryListBloc(
+              getCategories: GetCategories(
+                categoryRepository: context.read<CategoryRepositoryImpl>(),
+              ),
+            ),
+          ),
+          BlocProvider(
+            create: (context) => BooksListBloc(
+              getBooks: GetBooks(
+                bookRepository: context.read<BookRepositoryImpl>(),
+              ),
+            ),
+          ),
+          BlocProvider(
+            create: (context) => BookDetailBloc(
+              getBookDetail: GetBookDetail(
+                bookRepository: context.read<BookRepositoryImpl>(),
+              ),
+            ),
+          ),
+          BlocProvider(
+            create: (context) => CategoryBooksBloc(
+              getCategoryBooks: GetCategoryBooks(
+                categoryRepository: context.read<CategoryRepositoryImpl>(),
+              ),
+            ),
+          ),
+        ],
+        child: MyApp(),
+      ),
+    );
+  }
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+    return buildMaterialApp();
+  }
+
+  MaterialApp buildMaterialApp() {
     return MaterialApp(
       title: 'Flutter Demo',
+      debugShowCheckedModeBanner: false,
+      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
+      localizationsDelegates: [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
-    );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
+      home: Scaffold(
+        body: CategoriesPage(),
+        bottomNavigationBar: AppNavigationBar(),
       ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ), // This trailing comma makes auto-formatting nicer for build methods.
     );
   }
 }
